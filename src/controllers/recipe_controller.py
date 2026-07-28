@@ -12,6 +12,7 @@ from utils.input_validator import (
 class RecipeController:
 
     def __init__(self):
+
         self.recipe_repository = RecipeRepository()
         self.supply_repository = SupplyRepository()
         self.recipe_service = RecipeService()
@@ -27,7 +28,10 @@ class RecipeController:
             "Precio de venta: "
         )
 
-        recipe = Recipe(name, sale_price)
+        recipe = Recipe(
+            name,
+            sale_price
+        )
 
         while True:
 
@@ -40,7 +44,9 @@ class RecipeController:
             if supply_id == 0:
                 break
 
-            supply = self.supply_repository.get_by_id(supply_id)
+            supply = self.supply_repository.get_by_id(
+                supply_id
+            )
 
             if supply is None:
                 print("\nInsumo no encontrado.")
@@ -55,7 +61,9 @@ class RecipeController:
                 quantity
             )
 
-        self.recipe_repository.create(recipe)
+        self.recipe_repository.create(
+            recipe
+        )
 
         print("\nReceta creada correctamente.")
 
@@ -68,7 +76,9 @@ class RecipeController:
             "\nID de la receta a editar: "
         )
 
-        recipe_data = self.recipe_repository.get_by_id(recipe_id)
+        recipe_data = self.recipe_repository.get_by_id(
+            recipe_id
+        )
 
         if recipe_data is None:
             print("\nReceta no encontrada.")
@@ -110,19 +120,29 @@ class RecipeController:
             print("4. Eliminar insumo")
             print("0. Terminar")
 
-            option = input("\nSeleccione opción: ")
+            option = input(
+                "\nSeleccione opción: "
+            )
 
             if option == "1":
-                self.show_recipe_supplies(recipe_id)
+                self.show_recipe_supplies(
+                    recipe_id
+                )
 
             elif option == "2":
-                self.add_recipe_supply(recipe_id)
+                self.add_recipe_supply(
+                    recipe_id
+                )
 
             elif option == "3":
-                self.update_recipe_supply(recipe_id)
+                self.update_recipe_supply(
+                    recipe_id
+                )
 
             elif option == "4":
-                self.remove_recipe_supply(recipe_id)
+                self.remove_recipe_supply(
+                    recipe_id
+                )
 
             elif option == "0":
                 break
@@ -133,9 +153,14 @@ class RecipeController:
         print("\nReceta actualizada correctamente.")
 
 
-    def show_recipe_supplies(self, recipe_id):
+    def show_recipe_supplies(
+        self,
+        recipe_id
+    ):
 
-        supplies = self.recipe_repository.get_recipe_detail(recipe_id)
+        supplies = self.recipe_repository.get_recipe_detail(
+            recipe_id
+        )
 
         if not supplies:
             print("\nNo hay insumos.")
@@ -151,7 +176,10 @@ class RecipeController:
             )
 
 
-    def add_recipe_supply(self, recipe_id):
+    def add_recipe_supply(
+        self,
+        recipe_id
+    ):
 
         self.show_supplies()
 
@@ -159,7 +187,9 @@ class RecipeController:
             "\nID insumo: "
         )
 
-        supply = self.supply_repository.get_by_id(supply_id)
+        supply = self.supply_repository.get_by_id(
+            supply_id
+        )
 
         if supply is None:
             print("\nInsumo no encontrado.")
@@ -178,9 +208,14 @@ class RecipeController:
         print("\nInsumo agregado.")
 
 
-    def update_recipe_supply(self, recipe_id):
+    def update_recipe_supply(
+        self,
+        recipe_id
+    ):
 
-        self.show_recipe_supplies(recipe_id)
+        self.show_recipe_supplies(
+            recipe_id
+        )
 
         supply_id = get_positive_integer(
             "\nID insumo: "
@@ -199,9 +234,14 @@ class RecipeController:
         print("\nCantidad actualizada.")
 
 
-    def remove_recipe_supply(self, recipe_id):
+    def remove_recipe_supply(
+        self,
+        recipe_id
+    ):
 
-        self.show_recipe_supplies(recipe_id)
+        self.show_recipe_supplies(
+            recipe_id
+        )
 
         supply_id = get_positive_integer(
             "\nID insumo a eliminar: "
@@ -229,7 +269,7 @@ class RecipeController:
 
             print(
                 f"{supply.id}. {supply.name} "
-                f"- {supply.get_unit_name()}"
+                f"- {supply.presentation_format}"
             )
 
 
@@ -259,7 +299,9 @@ class RecipeController:
             "\nID de la receta: "
         )
 
-        recipe_data = self.recipe_repository.get_by_id(recipe_id)
+        recipe_data = self.recipe_repository.get_by_id(
+            recipe_id
+        )
 
         if recipe_data is None:
             print("\nReceta no encontrada.")
@@ -315,7 +357,9 @@ class RecipeController:
             "\nID de la receta: "
         )
 
-        recipe = self.recipe_repository.get_by_id(recipe_id)
+        recipe = self.recipe_repository.get_by_id(
+            recipe_id
+        )
 
         if recipe is None:
             print("\nReceta no encontrada.")
@@ -353,9 +397,17 @@ class RecipeController:
             if brand:
                 print(f"Marca: {brand}")
 
-            print(
-                f"Cantidad: {quantity:g} {unit}"
-            )
+            if unit == "unit":
+
+                print(
+                    f"Cantidad: {quantity:g} unidades"
+                )
+
+            else:
+
+                print(
+                    f"Cantidad: {quantity:g} {unit}"
+                )
 
             print(
                 f"Costo: ${cost:.0f}"

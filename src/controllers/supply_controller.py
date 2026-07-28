@@ -9,6 +9,7 @@ from utils.input_validator import (
 class SupplyController:
 
     def __init__(self):
+
         self.repository = SupplyRepository()
 
 
@@ -24,47 +25,21 @@ class SupplyController:
         option = input("\nSeleccione una opción: ")
 
         if option == "1":
-            return "g", 1000
+            return "g", 1000, "kg"
 
         elif option == "2":
-            return "g", 1
+            return "g", 1, "g"
 
         elif option == "3":
-            return "ml", 1000
+            return "ml", 1000, "L"
 
         elif option == "4":
-            return "ml", 1
+            return "ml", 1, "ml"
 
         elif option == "5":
-            return "unit", 1
+            return "unit", 1, "unidad"
 
-        return None, None
-
-
-    def format_quantity(self, quantity, unit):
-
-        if unit == "g":
-
-            if quantity >= 1000:
-                return f"{quantity / 1000:g} kg"
-
-            return f"{quantity:g} g"
-
-        elif unit == "ml":
-
-            if quantity >= 1000:
-                return f"{quantity / 1000:g} L"
-
-            return f"{quantity:g} ml"
-
-        elif unit == "unit":
-
-            if quantity == 1:
-                return "1 unidad"
-
-            return f"{quantity:g} unidades"
-
-        return f"{quantity:g} {unit}"
+        return None, None, None
 
 
     def add_supply(self):
@@ -74,7 +49,7 @@ class SupplyController:
         name = input("Nombre: ")
         brand = input("Marca (opcional): ")
 
-        unit, multiplier = self.select_format()
+        unit, multiplier, format_unit = self.select_format()
 
         if unit is None:
             print("\nFormato inválido.")
@@ -86,6 +61,17 @@ class SupplyController:
 
         presentation_quantity = quantity * multiplier
 
+        if format_unit == "unidad":
+
+            if quantity == 1:
+                presentation_format = "1 unidad"
+            else:
+                presentation_format = f"{quantity:g} unidades"
+
+        else:
+
+            presentation_format = f"{quantity:g} {format_unit}"
+
         price = get_positive_float(
             "Precio del insumo: "
         )
@@ -95,7 +81,8 @@ class SupplyController:
             brand,
             presentation_quantity,
             unit,
-            price
+            price,
+            presentation_format
         )
 
         self.repository.create(supply)
@@ -121,16 +108,14 @@ class SupplyController:
             if supply.brand:
                 print(f"Marca: {supply.brand}")
 
-            print(
-                f"Formato: {self.format_quantity(supply.presentation_quantity, supply.unit)}"
-            )
+            print(f"Formato: {supply.presentation_format}")
+
+            print(f"Precio: ${supply.price:.0f}")
+
+            cost = supply.calculate_unit_price()
 
             print(
-                f"Precio: ${supply.price:.0f}"
-            )
-
-            print(
-                f"Costo por {supply.get_unit_name()}: ${supply.calculate_unit_price():.4f}"
+                f"Costo por {supply.get_unit_name()}: ${cost:g}"
             )
 
             print("-" * 40)
@@ -144,7 +129,9 @@ class SupplyController:
             "\nID del insumo: "
         )
 
-        supply = self.repository.get_by_id(supply_id)
+        supply = self.repository.get_by_id(
+            supply_id
+        )
 
         if supply is None:
             print("\nInsumo no encontrado.")
@@ -153,7 +140,7 @@ class SupplyController:
         print("\n=== Editar insumo ===")
 
         print(
-            f"Formato actual: {self.format_quantity(supply.presentation_quantity, supply.unit)}"
+            f"Formato actual: {supply.presentation_format}"
         )
 
         name = input(

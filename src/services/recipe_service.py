@@ -8,16 +8,24 @@ class RecipeService:
 
         total_cost = 0
 
-        for supply_id, quantity in recipe.supplies:
+        for recipe_supply in recipe.supplies:
 
-            supply = supplies.get(supply_id)
+            supply = supplies.get(
+                recipe_supply.supply_id
+            )
 
             if supply is None:
                 continue
 
+
             unit_cost = supply.calculate_unit_price()
 
-            total_cost += quantity * unit_cost
+
+            total_cost += (
+                recipe_supply.quantity *
+                unit_cost
+            )
+
 
         return total_cost
 
@@ -29,3 +37,25 @@ class RecipeService:
     ):
 
         return sale_price - recipe_cost
+
+
+    def calculate_profit_margin(
+        self,
+        recipe_cost,
+        sale_price
+    ):
+
+        if recipe_cost <= 0:
+            return 0
+
+
+        profit = (
+            sale_price -
+            recipe_cost
+        )
+
+
+        return (
+            profit /
+            recipe_cost
+        ) * 100

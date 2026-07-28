@@ -9,28 +9,93 @@ class ProductionService:
         self.recipe_service = RecipeService()
 
 
+
     def create_production(
         self,
         recipe,
         supplies,
-        quantity
+        quantity,
+        sale_price=None
     ):
 
-        unit_cost = self.recipe_service.calculate_recipe_cost(
+        if quantity <= 0:
+
+            return None
+
+
+
+        recipe_total_cost = self.recipe_service.calculate_recipe_cost(
             recipe,
             supplies
         )
 
-        unit_profit = recipe.sale_price - unit_cost
 
-        if unit_cost > 0:
-            profit_margin = (unit_profit / unit_cost) * 100
+
+        if recipe.yield_quantity <= 0:
+
+            return None
+
+
+
+        unit_cost = (
+            recipe_total_cost /
+            recipe.yield_quantity
+        )
+
+
+
+        if sale_price is None:
+
+            unit_sale_price = (
+                recipe.unit_sale_price
+            )
+
         else:
+
+            unit_sale_price = sale_price
+
+
+
+        unit_profit = (
+            unit_sale_price -
+            unit_cost
+        )
+
+
+
+        if unit_sale_price > 0:
+
+            profit_margin = (
+                unit_profit /
+                unit_sale_price
+            ) * 100
+
+        else:
+
             profit_margin = 0
 
-        total_cost = unit_cost * quantity
-        total_income = recipe.sale_price * quantity
-        total_profit = total_income - total_cost
+
+
+        total_cost = (
+            unit_cost *
+            quantity
+        )
+
+
+
+        total_income = (
+            unit_sale_price *
+            quantity
+        )
+
+
+
+        total_profit = (
+            total_income -
+            total_cost
+        )
+
+
 
         supplies_used = self._get_supplies_used(
             recipe,
@@ -38,11 +103,13 @@ class ProductionService:
             quantity
         )
 
+
+
         return Production(
             recipe.id,
             recipe.name,
             quantity,
-            recipe.sale_price,
+            unit_sale_price,
             unit_cost,
             unit_profit,
             profit_margin,
@@ -51,6 +118,7 @@ class ProductionService:
             total_profit,
             supplies_used
         )
+
 
 
     def _get_supplies_used(
@@ -62,25 +130,59 @@ class ProductionService:
 
         supplies_used = []
 
-        for supply_id, recipe_quantity in recipe.supplies:
 
-            supply = supplies.get(supply_id)
+
+        if recipe.yield_quantity <= 0:
+
+            return supplies_used
+
+
+
+        factor = (
+            quantity /
+            recipe.yield_quantity
+        )
+
+
+
+        for recipe_supply in recipe.supplies:
+
+
+            supply = supplies.get(
+                recipe_supply.supply_id
+            )
+
+
 
             if supply is None:
+
                 continue
 
+
+
             unit_price = supply.calculate_unit_price()
-            used_quantity = recipe_quantity * quantity
+
+
+
+            used_quantity = (
+                recipe_supply.quantity *
+                factor
+            )
+
+
 
             supplies_used.append(
                 {
                     "supply_id": supply.id,
                     "supply_name": supply.name,
+                    "presentation_format": supply.presentation_format,
                     "quantity": used_quantity,
                     "unit": supply.unit,
                     "unit_price": unit_price,
                     "total_cost": unit_price * used_quantity
                 }
             )
+
+
 
         return supplies_used

@@ -1,27 +1,40 @@
 from database.connection import get_connection
+from models.recipe_supply import RecipeSupply
 
 
 class RecipeRepository:
 
-    def create(self, recipe):
+    def create(
+        self,
+        recipe
+    ):
 
         connection = get_connection()
         cursor = connection.cursor()
 
+
         cursor.execute(
             """
-            INSERT INTO recipes (name, sale_price)
-            VALUES (?, ?)
+            INSERT INTO recipes
+            (
+                name,
+                yield_quantity,
+                unit_sale_price
+            )
+            VALUES (?, ?, ?)
             """,
             (
                 recipe.name,
-                recipe.sale_price
+                recipe.yield_quantity,
+                recipe.unit_sale_price
             )
         )
 
+
         recipe_id = cursor.lastrowid
 
-        for supply_id, quantity in recipe.supplies:
+
+        for supply in recipe.supplies:
 
             cursor.execute(
                 """
@@ -35,13 +48,15 @@ class RecipeRepository:
                 """,
                 (
                     recipe_id,
-                    supply_id,
-                    quantity
+                    supply.supply_id,
+                    supply.quantity
                 )
             )
 
+
         connection.commit()
         connection.close()
+
 
 
     def get_all(self):
@@ -49,52 +64,73 @@ class RecipeRepository:
         connection = get_connection()
         cursor = connection.cursor()
 
+
         cursor.execute(
             """
             SELECT
                 id,
                 name,
-                sale_price
+                yield_quantity,
+                unit_sale_price
             FROM recipes
             ORDER BY id DESC
             """
         )
 
+
         recipes = cursor.fetchall()
 
+
         connection.close()
+
 
         return recipes
 
 
-    def get_by_id(self, recipe_id):
+
+    def get_by_id(
+        self,
+        recipe_id
+    ):
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
             SELECT
                 id,
                 name,
-                sale_price
+                yield_quantity,
+                unit_sale_price
             FROM recipes
             WHERE id = ?
             """,
-            (recipe_id,)
+            (
+                recipe_id,
+            )
         )
+
 
         recipe = cursor.fetchone()
 
+
         connection.close()
+
 
         return recipe
 
 
-    def get_supplies(self, recipe_id):
+
+    def get_supplies(
+        self,
+        recipe_id
+    ):
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
@@ -104,38 +140,66 @@ class RecipeRepository:
             FROM recipe_supplies
             WHERE recipe_id = ?
             """,
-            (recipe_id,)
+            (
+                recipe_id,
+            )
         )
 
-        supplies = cursor.fetchall()
+
+        rows = cursor.fetchall()
+
 
         connection.close()
+
+
+        supplies = []
+
+
+        for row in rows:
+
+            supplies.append(
+                RecipeSupply(
+                    row[0],
+                    row[1]
+                )
+            )
+
 
         return supplies
 
 
-    def update(self, recipe_id, recipe):
+
+    def update(
+        self,
+        recipe_id,
+        recipe
+    ):
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
             UPDATE recipes
             SET
                 name = ?,
-                sale_price = ?
+                yield_quantity = ?,
+                unit_sale_price = ?
             WHERE id = ?
             """,
             (
                 recipe.name,
-                recipe.sale_price,
+                recipe.yield_quantity,
+                recipe.unit_sale_price,
                 recipe_id
             )
         )
 
+
         connection.commit()
         connection.close()
+
 
 
     def add_supply(
@@ -147,6 +211,7 @@ class RecipeRepository:
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
@@ -165,8 +230,10 @@ class RecipeRepository:
             )
         )
 
+
         connection.commit()
         connection.close()
+
 
 
     def remove_supply(
@@ -177,6 +244,7 @@ class RecipeRepository:
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
@@ -190,8 +258,10 @@ class RecipeRepository:
             )
         )
 
+
         connection.commit()
         connection.close()
+
 
 
     def update_supply_quantity(
@@ -203,6 +273,7 @@ class RecipeRepository:
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
@@ -218,14 +289,20 @@ class RecipeRepository:
             )
         )
 
+
         connection.commit()
         connection.close()
 
 
-    def get_recipe_detail(self, recipe_id):
+
+    def get_recipe_detail(
+        self,
+        recipe_id
+    ):
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
@@ -243,11 +320,16 @@ class RecipeRepository:
             WHERE rs.recipe_id = ?
             ORDER BY s.name
             """,
-            (recipe_id,)
+            (
+                recipe_id,
+            )
         )
+
 
         supplies = cursor.fetchall()
 
+
         connection.close()
+
 
         return supplies

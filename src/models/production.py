@@ -16,7 +16,9 @@ class Production:
         total_income,
         total_profit,
         supplies_used,
-        production_date=None
+        production_date=None,
+        status="completed",
+        cancel_reason=None
     ):
 
         self.id = None
@@ -37,7 +39,15 @@ class Production:
 
         self.supplies_used = supplies_used
 
+        self.status = status
+
+        self.cancel_reason = cancel_reason
+
+
         if production_date is None:
+
             self.production_date = datetime.now()
+
         else:
+
             self.production_date = production_date

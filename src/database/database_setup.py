@@ -21,7 +21,9 @@ def create_tables():
 
             unit TEXT NOT NULL,
 
-            price REAL NOT NULL
+            price REAL NOT NULL,
+
+            presentation_format TEXT NOT NULL
         )
         """
     )
@@ -35,7 +37,9 @@ def create_tables():
 
             name TEXT NOT NULL,
 
-            sale_price REAL NOT NULL
+            yield_quantity INTEGER NOT NULL,
+
+            unit_sale_price REAL NOT NULL
         )
         """
     )
@@ -93,6 +97,10 @@ def create_tables():
             total_profit REAL NOT NULL,
 
             production_date TEXT NOT NULL,
+
+            status TEXT NOT NULL DEFAULT 'completed',
+
+            cancel_reason TEXT,
 
             FOREIGN KEY (recipe_id)
                 REFERENCES recipes(id)

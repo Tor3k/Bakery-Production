@@ -2,12 +2,17 @@ from pathlib import Path
 import sqlite3
 
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 DATA_DIR = BASE_DIR / "data"
 
 DATABASE_PATH = DATA_DIR / "bakery.db"
+
+
+
+def database_exists():
+
+    return DATABASE_PATH.exists()
 
 
 

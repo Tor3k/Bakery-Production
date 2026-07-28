@@ -9,6 +9,7 @@ class SupplyRepository:
         connection = get_connection()
         cursor = connection.cursor()
 
+
         cursor.execute(
             """
             INSERT INTO supplies
@@ -17,18 +18,21 @@ class SupplyRepository:
                 brand,
                 presentation_quantity,
                 unit,
-                price
+                price,
+                presentation_format
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
             (
                 supply.name,
                 supply.brand,
                 supply.presentation_quantity,
                 supply.unit,
-                supply.price
+                supply.price,
+                supply.presentation_format
             )
         )
+
 
         connection.commit()
         connection.close()
@@ -39,6 +43,7 @@ class SupplyRepository:
         connection = get_connection()
         cursor = connection.cursor()
 
+
         cursor.execute(
             """
             SELECT
@@ -47,39 +52,40 @@ class SupplyRepository:
                 brand,
                 presentation_quantity,
                 unit,
-                price
+                price,
+                presentation_format
             FROM supplies
             ORDER BY id DESC
             """
         )
 
+
         rows = cursor.fetchall()
 
         connection.close()
 
+
         supplies = []
+
 
         for row in rows:
 
-            supply = Supply(
-                row[1],
-                row[2],
-                row[3],
-                row[4],
-                row[5]
+            supplies.append(
+                self.row_to_supply(row)
             )
 
-            supply.id = row[0]
-
-            supplies.append(supply)
 
         return supplies
 
 
-    def get_by_id(self, supply_id):
+    def get_by_id(
+        self,
+        supply_id
+    ):
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
@@ -89,37 +95,36 @@ class SupplyRepository:
                 brand,
                 presentation_quantity,
                 unit,
-                price
+                price,
+                presentation_format
             FROM supplies
             WHERE id = ?
             """,
-            (supply_id,)
+            (
+                supply_id,
+            )
         )
+
 
         row = cursor.fetchone()
 
         connection.close()
 
+
         if row is None:
             return None
 
-        supply = Supply(
-            row[1],
-            row[2],
-            row[3],
-            row[4],
-            row[5]
+
+        return self.row_to_supply(
+            row
         )
-
-        supply.id = row[0]
-
-        return supply
 
 
     def update(self, supply):
 
         connection = get_connection()
         cursor = connection.cursor()
+
 
         cursor.execute(
             """
@@ -129,7 +134,8 @@ class SupplyRepository:
                 brand = ?,
                 presentation_quantity = ?,
                 unit = ?,
-                price = ?
+                price = ?,
+                presentation_format = ?
             WHERE id = ?
             """,
             (
@@ -138,9 +144,30 @@ class SupplyRepository:
                 supply.presentation_quantity,
                 supply.unit,
                 supply.price,
+                supply.presentation_format,
                 supply.id
             )
         )
 
+
         connection.commit()
         connection.close()
+
+
+    def row_to_supply(
+        self,
+        row
+    ):
+
+        supply = Supply(
+            row[1],
+            row[2],
+            row[3],
+            row[4],
+            row[5],
+            row[6]
+        )
+
+        supply.id = row[0]
+
+        return supply

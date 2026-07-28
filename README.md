@@ -1,43 +1,48 @@
 # Bakery Production
 
-A bakery production management system to manage supplies, recipes, production costs, and profitability with Python and SQLite.
+A desktop application for bakery production management, built with **Python**, **PySide6**, and **SQLite**.
 
 ## Description
 
-Bakery Production is a system designed to organize bakery production workflows.
+Bakery Production is designed to simplify bakery production planning and cost analysis.
 
-The application allows users to manage supplies, create recipes, calculate production costs, estimate profits, and keep a production history.
+The application allows users to manage supplies, create recipes, calculate production costs, estimate selling prices and profitability, register production batches, and maintain a complete production history.
+
+Unlike a traditional inventory system, this project focuses on **production management and cost calculation** rather than stock control.
 
 ## Features
 
-- Supply management
-- Recipe creation and management
-- Recipe cost calculation
-- Profit calculation
-- Production records
-- Production history
-- SQLite database persistence
+* Desktop graphical interface with PySide6
+* Supply management
+* Recipe creation and management
+* Recipe cost calculation
+* Selling price and profit estimation
+* Production registration
+* Production history
+* SQLite database persistence
+* Modular architecture for future expansion
 
 ## Technologies
 
-- Python
-- SQLite
-- Object-Oriented Programming
-- Repository Pattern
-- Service Layer Architecture
+* Python
+* PySide6
+* SQLite
+* Object-Oriented Programming
+* Repository Pattern
+* Service Layer Architecture
 
 ## Project Structure
 
-```
+```text
 src/
 │
-├── controllers/     # Application flow and user interaction
+├── controllers/     # Application controllers
+├── database/        # SQLite database connection and setup
 ├── models/          # Data models
-├── repositories/    # Database operations
+├── repositories/    # Data access layer
 ├── services/        # Business logic
-├── database/        # SQLite connection and tables
-├── ui/              # Console interface
-├── utils/           # Utility functions and helpers
+├── ui/              # PySide6 graphical interface
+├── utils/           # Utility functions
 └── main.py
 ```
 
@@ -49,10 +54,16 @@ Clone the repository:
 git clone <repository-url>
 ```
 
-Navigate to the project folder:
+Navigate to the project directory:
 
 ```bash
 cd Bakery_Production
+```
+
+Install the dependencies:
+
+```bash
+pip install -r requirements.txt
 ```
 
 Run the application:
@@ -63,10 +74,29 @@ python src/main.py
 
 ## Current Version
 
-The current version provides a functional console-based system with SQLite persistence.
+The application currently provides:
 
-Future improvements will include a graphical user interface and additional production management features.
+* Complete desktop interface
+* SQLite database integration
+* Supply management
+* Recipe management
+* Production registration
+* Production history
+* Cost and profitability calculations
+
+The project continues to evolve with new production management features and usability improvements.
+
+## Roadmap
+
+Planned improvements include:
+
+* Product catalog management
+* Improved reporting and statistics
+* Advanced production planning
+* Data export
+* Enhanced user experience
+* Additional business management tools
 
 ## License
 
-This project is for learning and development purposes.
+This project was created for learning purposes and as a foundation for a real-world bakery production management system.
