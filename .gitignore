@@ -1,13 +1,22 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Database
-data/*.db
-
-# Virtual environment
+# Entornos virtuales
+.venv/
 venv/
-.env
+
+# PyInstaller
+build/
+dist/
+*.spec
 
 # IDE
 .vscode/
+
+# Base de datos local
+data/*.db
+
+# Sistema
+.DS_Store
+Thumbs.db
