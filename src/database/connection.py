@@ -1,8 +1,22 @@
 from pathlib import Path
 import sqlite3
+import os
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+APP_NAME = "Bakery Production"
+
+
+if os.name == "nt":
+
+    BASE_DIR = Path(
+        os.getenv("LOCALAPPDATA")
+    ) / APP_NAME
+
+else:
+
+    BASE_DIR = Path.home() / APP_NAME
+
+
 
 DATA_DIR = BASE_DIR / "data"
 
@@ -19,10 +33,19 @@ def database_exists():
 def get_connection():
 
     DATA_DIR.mkdir(
+        parents=True,
         exist_ok=True
     )
 
 
-    return sqlite3.connect(
+    connection = sqlite3.connect(
         DATABASE_PATH
     )
+
+
+    connection.execute(
+        "PRAGMA foreign_keys = ON"
+    )
+
+
+    return connection
